@@ -31,7 +31,7 @@ Because the inventory is natural language rather than a rigid schema, the same i
 An inventory is a shopping list of interface elements. It is a light convention, not a schema: only tool names and arrows must be exact, and everything else is free text the model interprets.
 
 ```text
-[quantity]x [element] "[id]" ([notes])
+[element] "[id]" ([notes])
     ← data_tool(arguments)
     → action_tool(arguments)
     - free text
@@ -39,8 +39,7 @@ An inventory is a shopping list of interface elements. It is a light convention,
 
 | Part | Meaning | Example |
 | --- | --- | --- |
-| `Nx` | How many, always first. Repetition may be written in words | `1x`, `3x`, `1x per product` |
-| element | Any element, in free text | `table`, `field`, `pie chart`, `small animation area` |
+| element | Any element, in free text. Say how many only when it matters | `table`, `field`, `pie chart`, `small animation area`, `one card per product` |
 | `"id"` | Optional name, only when another line refers to this element | `"customer"` |
 | `(notes)` | Free-text notes, comma-separated: required, appears after X, depends on Y, style | `(required, appears after customer)` |
 | `←` | Data that comes in: the tool that fills this element | `← search_products(search term from the conversation)` |
@@ -49,6 +48,7 @@ An inventory is a shopping list of interface elements. It is a light convention,
 
 Rules:
 
+- A line with no indentation is an element; the indented lines below it belong to it.
 - Tool names are written exactly as the server defines them, always as `tool(arguments)`.
 - An argument is either the id of another element or a short description of where the value comes from.
 - Arrows carry no language, so the same inventory works whatever language the spec, server or user speaks.
@@ -95,12 +95,12 @@ The called tool must validate its own input (ids, stock, prices) and never trust
 ### Order with products
 
 ```text
-1x table "products"
+table "products"
     ← search_products(search term from the conversation)
     - one row per product: image, name, price (currency)
     - quantity: filled by the user (min 0, max product stock)
 
-1x button "buy" (enabled when at least one quantity > 0)
+button "buy" (enabled when at least one quantity > 0)
     - Buy
     → place_order(products with quantity > 0: id + quantity)
 ```
@@ -108,13 +108,13 @@ The called tool must validate its own input (ids, stock, prices) and never trust
 ### Dependent fields and steps
 
 ```text
-1x field "customer" (required)
+field "customer" (required)
     ← search_customers(typed name)
 
-1x field "address" (required, appears after customer)
+field "address" (required, appears after customer)
     ← search_addresses(customer)
 
-1x button "confirm"
+button "confirm"
     - Confirm order
     → place_order(customer, address)
 ```
@@ -122,10 +122,10 @@ The called tool must validate its own input (ids, stock, prices) and never trust
 ### Report
 
 ```text
-1x pie chart
+pie chart
     ← get_management_report(current month)
 
-1x button "export"
+button "export"
     - Export
     → export_report(current month)
 ```
@@ -133,14 +133,14 @@ The called tool must validate its own input (ids, stock, prices) and never trust
 ### Free elements: what is not written, the model decides
 
 ```text
-1x small animation area
+small animation area
     - girl chasing a rabbit
 ```
 
 One model drew a flat looping scene with a girl in a red dress. The author had pictured pixel art of Alice chasing the White Rabbit, watch in hand. Both readings are valid. If the style matters, write it:
 
 ```text
-1x small animation area (pixel art)
+small animation area (pixel art)
     - Alice chasing the White Rabbit, watch in hand
 ```
 

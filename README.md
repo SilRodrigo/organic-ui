@@ -9,12 +9,12 @@ Organic UI is a convention that lets an MCP server offer an optional interface f
 A server with a `place_order` tool returns this inventory:
 
 ```text
-1x table "products"
+table "products"
     ← search_products(search term from the conversation)
     - one row per product: image, name, price (currency)
     - quantity: filled by the user (min 0, max product stock)
 
-1x button "buy" (enabled when at least one quantity > 0)
+button "buy" (enabled when at least one quantity > 0)
     - Buy
     → place_order(products with quantity > 0: id + quantity)
 ```
